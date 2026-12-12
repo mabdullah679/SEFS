@@ -5,7 +5,7 @@ TF    ?= terraform
 AUTO  ?=
 APPROVE := $(if $(AUTO),-auto-approve,)
 
-.PHONY: help setup test-setup bruno-profile bruno bootstrap tf-profile cost preflight init up apply-one plan test test-unit test-mutation test-contract test-api test-web map-local local-up local-logs local-down verify e2e down
+.PHONY: local-gate help setup test-setup bruno-profile bruno bootstrap tf-profile cost preflight init up apply-one plan test test-unit test-mutation test-contract test-api test-web map-local local-up local-logs local-down verify e2e down
 
 help:
 	@grep -E '^[a-z0-9-]+:.*?## ' $(MAKEFILE_LIST) | sed 's/:.*## /\t/'
@@ -55,6 +55,9 @@ apply-one: init ## Update one child only: make apply-one CHILD=efs
 
 plan: init ## Show pending changes against the shared state
 	$(TF) plan
+
+local-gate: ## The PR gate: scripts/gate.sh on the pushed HEAD, posts the `local-gate` commit status (needs gh signed in)
+	bash scripts/local-gate.sh
 
 test: test-unit test-mutation test-contract test-setup test-api test-web ## All local (fake-AWS + Docker) proofs
 
