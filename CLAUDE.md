@@ -29,3 +29,9 @@ CI: [.github/workflows/ci.yml](.github/workflows/ci.yml) runs these on every pul
 - Run `make up`, `make e2e`, `make down`, `./sefs setup`, or push to `main` with `check` in the message: these touch a real AWS account and cost money (about US$4.20/day while up). Owner only.
 - Commit `account.auto.tfvars`, `backend.hcl`, `*.tfstate`, or any credential. This is a PUBLIC repo; secrets live only in SSM (`secrets.manifest`).
 - Edit `.terraform.lock.hcl` by hand, or `Shared EFS for Multi-App.docx` (the spec).
+
+## Test products (owner, 2026-12-12)
+
+Test products made here are deleted once the owner is done with them, or right after a run that was never for his review. Use the skill `~/.claude/skills/cleanup-test-products/SKILL.md` (label `mab.test-product=<lane>`, manifest `.claude/test-products.jsonl` outside git, `docker rm -v`, verify, report with `node ~/Documents/agent-mainframe/bin/report.mjs --kind cleanup`). Global rule: `~/.claude/CLAUDE.md`.
+
+Never delete without the owner's yes: vaults, Jenkins homes, observatory, `local-cloudify-postgres-1`, `leadgen-test-pg`, `owner-test-pg`, `pm153-*`, `mainframe-ui`. When unsure, ask.
