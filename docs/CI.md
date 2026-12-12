@@ -2,7 +2,9 @@
 
 Owner's intent (2026-10-25): set the project up once; afterwards, pushing to `main` with the word **check** in the commit message redeploys whatever changed and re-verifies, so you read results instead of fighting the system.
 
-## Pull requests: `ci.yml` (no AWS, no secrets)
+## Pull requests: the local gate first, `ci.yml` as backup (no AWS, no secrets)
+
+Ordinary pull requests are gated by `make local-gate` (`bash scripts/local-gate.sh`), which runs `scripts/gate.sh` on the pushed HEAD and posts the `local-gate` commit status; branch protection on `main` requires only that status ([branch-protection.md](branch-protection.md)). Any machine with `gh` signed in plus terraform, docker, expect, jq and gitleaks can run it. `ci.yml` runs the same `scripts/gate.sh`, only by hand or on a pull request of 50 or more commits.
 
 [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) runs on every pull request (and by hand): `make test-unit`, `make test-mutation`, `make test-contract`, the CI-mapper, setup and live-verifier selftests, `make test-api`, `make test-web`, and a second job that runs gitleaks 8.30.1 (sha256-verified tarball) over the working tree and the full history. Read-only token (`contents: read`), no AWS credentials, third-party actions pinned to commit SHAs. Deploys never run from a pull request: `check.yml` triggers on push to `main` only, and only its deploy job holds `id-token: write`.
 
